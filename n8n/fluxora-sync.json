@@ -1,0 +1,354 @@
+{
+  "name": "Fluxora: sincronizar cofres",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Fluxora: sincronizar cofres\nChama `POST /sync` na API a cada minuto. A API só reindexa notas novas, alteradas ou apagadas.\nSe a API não responder ou devolver erro, avisa no Telegram.\nCredenciais: **Fluxora sync** (cabeçalho `X-Sync-Secret`) e **Fluxora bot** (Telegram). Troque `SEU_CHAT_ID` nos três nós do Telegram.",
+        "height": 180,
+        "width": 460
+      },
+      "id": "nota-1",
+      "name": "Sobre este workflow",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -120,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "agenda",
+      "name": "Agenda",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        100
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "manual",
+      "name": "Sincronizar agora",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:8000/sync",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 300000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "http",
+      "name": "Chamar /sync",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        200
+      ],
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "fluxora-sync",
+          "name": "Fluxora sync"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-1",
+      "name": "Status 200?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c2",
+              "leftValue": "={{ $json.body.errors }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-2",
+      "name": "Teve erro?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        780,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "SEU_CHAT_ID",
+        "text": "={{ 'Fluxora: ' + $json.body.errors + ' nota(s) com erro na sincronização.\n' + $json.body.vaults.flatMap(v => v.error_details.map(d => v.vault + ': ' + d.path + ' (' + d.erro + ')')).join('\n') }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "tg-1",
+      "name": "Avisar erros",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1040,
+        0
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "fluxora-bot",
+          "name": "Fluxora bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c3",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 409,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "if-3",
+      "name": "Status 409?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        780,
+        300
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "noop",
+      "name": "Já em andamento",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "SEU_CHAT_ID",
+        "text": "={{ 'Fluxora: a API respondeu ' + $json.statusCode + ' na sincronização.' }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "tg-2",
+      "name": "Avisar falha",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1040,
+        400
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "fluxora-bot",
+          "name": "Fluxora bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "SEU_CHAT_ID",
+        "text": "Fluxora: a API não respondeu. Ela está rodando?",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "tg-3",
+      "name": "API fora do ar",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        520,
+        440
+      ],
+      "credentials": {
+        "telegramApi": {
+          "id": "fluxora-bot",
+          "name": "Fluxora bot"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Agenda": {
+      "main": [
+        [
+          {
+            "node": "Chamar /sync",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sincronizar agora": {
+      "main": [
+        [
+          {
+            "node": "Chamar /sync",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chamar /sync": {
+      "main": [
+        [
+          {
+            "node": "Status 200?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "API fora do ar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Status 200?": {
+      "main": [
+        [
+          {
+            "node": "Teve erro?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Status 409?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Teve erro?": {
+      "main": [
+        [
+          {
+            "node": "Avisar erros",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Status 409?": {
+      "main": [
+        [
+          {
+            "node": "Já em andamento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Avisar falha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
