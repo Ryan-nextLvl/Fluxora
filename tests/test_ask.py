@@ -59,3 +59,10 @@ def test_outro_cofre_nao_vaza(indexado):
 def test_obsidian_url_com_acentos():
     assert obsidian_url("empresa", "Políticas/Política de Trocas e Devoluções.md") == (
         "obsidian://open?vault=empresa&file=Pol%C3%ADticas%2FPol%C3%ADtica%20de%20Trocas%20e%20Devolu%C3%A7%C3%B5es")
+
+
+def test_ia_diz_que_nao_sabe_nao_lista_fontes(indexado):
+    store, ai = indexado
+    ai.answer = lambda pergunta, hits: NO_ANSWER
+    r = ask("garantia eletroportáteis meses", "t", "empresa", store, ai, **KW)
+    assert r.answer == NO_ANSWER and r.sources == [] and r.hits

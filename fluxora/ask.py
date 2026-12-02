@@ -45,4 +45,6 @@ def ask(question: str, vault: str, vault_folder: str, store, ai, *,
             vindo.via_link = True
             hits.append(vindo)
 
-    return AskResult(ai.answer(pergunta, hits), _fontes(hits, vault_folder), hits)
+    resposta = ai.answer(pergunta, hits)
+    fontes = [] if resposta.strip().startswith(NO_ANSWER) else _fontes(hits, vault_folder)
+    return AskResult(resposta, fontes, hits)
