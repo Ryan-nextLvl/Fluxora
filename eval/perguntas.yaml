@@ -1,0 +1,15 @@
+- {cofre: empresa, pergunta: "Em quantos dias posso desistir de uma compra?", esperada: "Políticas/Política de Trocas e Devoluções.md"}
+- {cofre: empresa, pergunta: "Qual o prazo de garantia de eletroportáteis?", esperada: "Políticas/Garantia.md"}
+- {cofre: empresa, pergunta: "A partir de que valor o frete é grátis?", esperada: "Políticas/Entregas e Frete.md"}
+- {cofre: empresa, pergunta: "Em quantas vezes posso parcelar no cartão?", esperada: "Políticas/Formas de Pagamento.md"}
+- {cofre: empresa, pergunta: "Qual a capacidade da cafeteira?", esperada: "Produtos/Cafeteira Brisa.md"}
+- {cofre: empresa, pergunta: "Como devo lavar a manta?", esperada: "Produtos/Manta Serra.md"}
+- {cofre: empresa, pergunta: "Vocês atendem aos sábados?", esperada: "Atendimento/Horários e Canais.md"}
+- {cofre: empresa, pergunta: "Vocês têm loja física?", esperada: "Atendimento/Perguntas Frequentes.md"}
+- {cofre: empresa, pergunta: "Qual a capital da Austrália?", esperada: null}
+- {cofre: estudos, pergunta: "O que é a terceira forma normal?", esperada: "Fundamentos/Normalização.md"}
+- {cofre: estudos, pergunta: "O que significa atomicidade?", esperada: "Fundamentos/Transações e ACID.md"}
+- {cofre: estudos, pergunta: "Qual operador do pgvector calcula a distância de cosseno?", esperada: "Busca com IA/Banco de Dados Vetorial.md"}
+- {cofre: estudos, pergunta: "Quais são os passos do RAG?", esperada: "Busca com IA/RAG.md"}
+- {cofre: estudos, pergunta: "Qual a diferença entre INNER JOIN e LEFT JOIN?", esperada: "Fundamentos/Modelo Relacional.md"}
+- {cofre: estudos, pergunta: "Como fazer bolo de cenoura?", esperada: null}

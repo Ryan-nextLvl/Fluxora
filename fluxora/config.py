@@ -26,7 +26,7 @@ class Settings:
     chat_model: str = "gemini-3.5-flash-lite"
     embed_dim: int = 768
     top_k: int = 5
-    min_similarity: float = 0.55
+    min_similarity: float = 0.65
     max_link_chunks: int = 2
     max_chunk_chars: int = 1500
 

@@ -47,7 +47,7 @@ def test_padroes():
         "gemini-3.5-flash-lite",
         768,
         5,
-        0.55,
+        0.65,
     )
 
 
