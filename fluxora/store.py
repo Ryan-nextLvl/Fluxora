@@ -50,6 +50,11 @@ class PgStore:
                         [(note_id, alvo) for alvo in note.links],
                     )
 
+    def list_notes(self, vault: str) -> list[tuple[str, str]]:
+        with self.pool.connection() as conn:
+            linhas = conn.execute("select path, title from notes where vault = %s order by path collate \"C\"", (vault,)).fetchall()
+        return [(caminho, titulo) for caminho, titulo in linhas]
+
     def delete_note(self, vault: str, path: str) -> None:
         with self.pool.connection() as conn:
             conn.execute("delete from notes where vault = %s and path = %s", (vault, path))

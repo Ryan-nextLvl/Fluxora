@@ -66,3 +66,21 @@ def test_ia_diz_que_nao_sabe_nao_lista_fontes(indexado):
     ai.answer = lambda pergunta, hits: NO_ANSWER
     r = ask("garantia eletroportáteis meses", "t", "empresa", store, ai, **KW)
     assert r.answer == NO_ANSWER and r.sources == [] and r.hits
+
+
+@pytest.mark.parametrize("pergunta", [
+    "quero as notas", "Quais notas existem?", "liste todas as notas", "O que tem neste cofre?", "mostre as notas!",
+])
+def test_pedido_de_listar_notas_responde_com_o_indice(indexado, pergunta):
+    store, ai = indexado
+    r = ask(pergunta, "t", "empresa", store, ai, **KW)
+    assert r.answer.startswith("O cofre «empresa» tem 3 notas")
+    assert [f["title"] for f in r.sources] == ["Cafeteira", "Garantia", "Receitas"]
+    assert r.sources[0]["url"] == obsidian_url("empresa", "Cafeteira.md")
+    assert ai.answer_calls == [] and r.hits == []
+
+
+def test_pergunta_sobre_assunto_nao_vira_listagem(indexado):
+    store, ai = indexado
+    r = ask("quais notas falam de garantia?", "t", "empresa", store, ai, **KW)
+    assert not r.answer.startswith("O cofre")

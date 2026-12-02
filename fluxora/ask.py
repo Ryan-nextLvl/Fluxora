@@ -1,3 +1,5 @@
+import re
+import unicodedata
 from dataclasses import dataclass
 from urllib.parse import quote
 
@@ -10,6 +12,20 @@ class AskResult:
     answer: str
     sources: list[dict[str, str]]
     hits: list[SearchHit]
+
+
+PEDIDO_DE_LISTA = re.compile(
+    r"(?:(?:quero|mostre|mostra|liste|lista|listar|ver|veja|quais(?: sao)?)(?: (?:me|todas|as|suas|minhas|nossas|essas|estas))* notas"
+    r"(?: (?:existem|tem|ha|disponiveis|do cofre|deste cofre))*"
+    r"|o que (?:tem|ha|existe) (?:neste|nesse|no) cofre)"
+)
+
+
+def _e_pedido_de_lista(pergunta: str) -> bool:
+    sem_acento = unicodedata.normalize("NFD", pergunta.lower())
+    sem_acento = "".join(c for c in sem_acento if unicodedata.category(c) != "Mn")
+    limpa = re.sub(r"[?!.,;:]", "", sem_acento).strip()
+    return PEDIDO_DE_LISTA.fullmatch(limpa) is not None
 
 
 def obsidian_url(vault_folder: str, note_path: str) -> str:
@@ -33,6 +49,15 @@ def ask(question: str, vault: str, vault_folder: str, store, ai, *,
     pergunta = question.strip()
     if not pergunta:
         raise ValueError("A pergunta está vazia.")
+
+    if _e_pedido_de_lista(pergunta):
+        notas = store.list_notes(vault)
+        if not notas:
+            return AskResult(NO_ANSWER, [], [])
+        fontes = [{"title": titulo, "path": caminho, "url": obsidian_url(vault_folder, caminho)}
+                  for caminho, titulo in notas]
+        linhas = "\n".join(f"- {titulo}" for _, titulo in notas)
+        return AskResult(f"O cofre «{vault_folder}» tem {len(notas)} notas:\n{linhas}", fontes, [])
 
     vetor = ai.embed_query(pergunta)
     hits = [h for h in store.search(vault, vetor, k=top_k) if h.similarity >= min_similarity]

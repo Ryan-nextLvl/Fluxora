@@ -62,6 +62,9 @@ class FakeStore:
         self.notes[(vault, note.path)] = note
         self.chunks[(vault, note.path)] = list(zip(chunks, embeddings))
 
+    def list_notes(self, vault: str) -> list[tuple[str, str]]:
+        return sorted((path, n.title) for (v, path), n in self.notes.items() if v == vault)
+
     def delete_note(self, vault: str, path: str) -> None:
         self.notes.pop((vault, path), None)
         self.chunks.pop((vault, path), None)

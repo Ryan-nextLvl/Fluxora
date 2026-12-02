@@ -90,3 +90,10 @@ def test_rls_ligado(store):
         linhas = conn.execute("select relname, relrowsecurity from pg_class "
                               "where relname in ('notes','chunks','links','sync_runs')").fetchall()
     assert dict(linhas) == {"notes": True, "chunks": True, "links": True, "sync_runs": True}
+
+
+def test_lista_de_notas(store, cofre):
+    store.upsert_note(cofre, nota("b.md", "B"), [Chunk(0, None, "x")], [um(0)])
+    store.upsert_note(cofre, nota("Sub/a.md", "A"), [Chunk(0, None, "y")], [um(1)])
+    assert store.list_notes(cofre) == [("Sub/a.md", "A"), ("b.md", "B")]
+    assert store.list_notes(cofre + "_outro") == []
