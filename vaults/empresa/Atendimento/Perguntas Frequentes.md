@@ -1,5 +1,7 @@
 ---
-tags: [atendimento, faq]
+tags:
+  - atendimento
+  - faq
 ---
 # Perguntas Frequentes
 
