@@ -61,6 +61,26 @@ with st.sidebar:
     direita.metric("Trechos", atual["chunks"])
     st.caption(descrever_sync(atual["last_sync"]))
 
+EXEMPLOS = {
+    "empresa": [
+        "Abri a caixa e não curti. Ainda dá pra mandar de volta?",
+        "Quanto tempo de garantia tem a Cafeteira Brisa?",
+        "A partir de que valor o frete é grátis?",
+        "Vocês atendem aos sábados?",
+    ],
+    "estudos": [
+        "Para que serve um índice em um banco de dados?",
+        "Quais são os passos do RAG?",
+        "O que significa atomicidade?",
+    ],
+}
+with st.sidebar:
+    if EXEMPLOS.get(nome):
+        st.markdown("**Perguntas de exemplo**")
+        for exemplo in EXEMPLOS[nome]:
+            if st.button(exemplo, key=f"exemplo-{nome}-{exemplo}", use_container_width=True):
+                st.session_state["pergunta_pendente"] = exemplo
+
 historico = st.session_state.setdefault("historico", {}).setdefault(nome, [])
 for mensagem in historico:
     with st.chat_message(mensagem["role"]):
@@ -69,7 +89,7 @@ for mensagem in historico:
         else:
             mostrar_resposta(mensagem)
 
-pergunta = st.chat_input("Pergunte algo às notas…")
+pergunta = st.chat_input("Pergunte algo às notas…") or st.session_state.pop("pergunta_pendente", None)
 if pergunta:
     historico.append({"role": "user", "text": pergunta})
     with st.chat_message("user"):
@@ -86,6 +106,9 @@ if pergunta:
             mensagem = {"role": "assistant", **dados}
             historico.append(mensagem)
             mostrar_resposta(mensagem)
+            if dados["answer"].startswith("Não encontrei"):
+                st.info(f"A Fluxora só responde com o que está escrito nas notas do cofre «{nome}». "
+                        "Reformule a pergunta, confira se escolheu o cofre certo ou use um dos exemplos da barra lateral.")
         elif resposta.status_code == 503:
             st.warning(resposta.json().get("detail", "Serviço indisponível. Tente de novo em instantes."))
         else:
