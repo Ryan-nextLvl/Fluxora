@@ -4,6 +4,11 @@ Um "cérebro" para cofres do Obsidian: você pergunta em linguagem natural e a F
 
 Projeto de portfólio, feito a partir do trabalho de composição de Projeto de Banco de Dados (Banco de Dados Vetorial + RAG).
 
+## Links do trabalho
+
+- **Vídeo demonstrativo (YouTube):** https://youtu.be/dbciLcLi_yM
+- **Código (GitHub):** https://github.com/Ryan-nextLvl/Fluxora
+
 ## Como funciona
 
 ```mermaid
